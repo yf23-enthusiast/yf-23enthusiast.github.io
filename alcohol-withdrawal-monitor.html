@@ -6,7 +6,7 @@
     <title>Alcohol Withdrawal Monitoring System | Bennett Teitle</title>
     <meta
       name="description"
-      content="Continuous monitoring system for Alcohol Withdrawal Syndrome patients."
+      content="Bluetooth-enabled wristband for continuous monitoring of tremor and galvanic skin response in Alcohol Withdrawal Syndrome patients."
     />
     <link rel="stylesheet" href="styles.css" />
   </head>
@@ -34,7 +34,7 @@
         <div class="project-hero-image">
           <img
             src="Band.jpg"
-            alt="Bluetooth-enabled wristband monitoring device"
+            alt="Final poster for the Alcohol Withdrawal Syndrome monitoring wristband project"
           />
         </div>
 
@@ -42,40 +42,175 @@
           <div class="project-detail-main">
             <h2>Overview</h2>
             <p>
-              This project focused on developing a Bluetooth-enabled wristband
+              This project focused on designing a Bluetooth-enabled wristband
               for continuous monitoring of patients experiencing Alcohol
-              Withdrawal Syndrome. The system was designed to monitor physical
-              indicators such as tremors and sweat response.
+              Withdrawal Syndrome, or AWS. AWS patients can exhibit symptoms
+              ranging from mild tremors and sweating to severe complications
+              such as seizures and delirium tremens. Since constant in-person
+              monitoring is difficult in a hospital environment with limited
+              staffing, our team developed a remote monitoring prototype to help
+              track physiological indicators associated with withdrawal
+              severity.
             </p>
 
             <p>
-              The project was developed in collaboration with Dr. Neil Stafford
-              at Duke University Hospital and involved both engineering design
-              and software development.
-            </p>
-
-            <h2>Role</h2>
-            <p>
-              I led a four-person software team responsible for developing the
-              software workflow, sensor data handling, and Bluetooth
-              communication components of the system.
+              The device was designed to measure tremor activity using an
+              accelerometer and sweat response using galvanic skin response
+              sensors. These data streams were transmitted over Bluetooth to a
+              remote device, where they could be received, processed, and
+              analyzed. The long-term goal was to support existing clinical
+              assessment tools such as RASS and CIWA-Ar with continuous
+              quantitative measurements.
             </p>
 
             <div class="image-row">
-              <div class="image-placeholder">
-                <p>Device photo or prototype image</p>
-              </div>
-              <div class="image-placeholder">
-                <p>System diagram or data plot</p>
-              </div>
+              <img
+                src="wristband_images/prototype.jpg"
+                alt="Prototype wristband with electronics casing and sensor components"
+                class="project-inline-image"
+              />
             </div>
 
-            <h2>Technical Focus</h2>
+            <h2>My Role</h2>
             <p>
-              The project involved Bluetooth communication, Python software
-              development, hardware-software integration, and user-centered
-              engineering design for a clinical environment.
+              My main contributions were in two areas: mechanical design and
+              software/data processing. On the hardware side, I contributed to
+              the CAD development of the electronics case using Onshape and
+              worked through multiple case iterations that could be 3D printed,
+              assembled with the wristband, and tested for fit and durability.
+              The case needed to protect the electronics while remaining
+              lightweight, wearable, and easy to access for maintenance or
+              sanitation.
             </p>
+
+            <p>
+              On the software side, I wrote the code used to receive Bluetooth
+              data from the wristband, parse the incoming accelerometer and GSR
+              values, and process the sensor signals for later analysis. I also
+              experimented with Fast Fourier Transforms, or FFTs, to better
+              interpret accelerometer data and isolate tremor-relevant frequency
+              content from general motion.
+            </p>
+
+            <h2>CAD and 3D-Printed Case Design</h2>
+            <p>
+              A major design challenge was creating a case that could securely
+              house the XIAO ESP32C3 board, accelerometer, Bluetooth antenna,
+              GSR connections, and wiring while still being small enough to sit
+              comfortably on a patient's wrist. I used Onshape to help develop
+              CAD models for the electronics enclosure and iterated on the
+              design based on prototype testing.
+            </p>
+
+            <p>
+              The casing was designed with 3D printing in mind so that we could
+              rapidly test different geometries, check component fit, and
+              evaluate how the enclosure integrated with the cloth wristband and
+              clasp system. These physical iterations helped reveal practical
+              constraints such as wire routing, access to electronics, comfort,
+              and casing durability.
+            </p>
+
+            <div class="image-row">
+              <img
+                src="wristband_images/cad.png"
+                alt="CAD sketch for future modifications of the wristband electronics casing"
+                class="project-inline-image"
+              />
+            </div>
+
+            <h2>Bluetooth Data Pipeline</h2>
+            <p>
+              I developed the software pipeline for receiving sensor data from
+              the wristband over Bluetooth. The wristband used an embedded
+              broadcast board to transmit sensor readings from the accelerometer
+              and GSR circuit. The receiving code handled the incoming data
+              stream, converted the raw values into a usable format, and made
+              the measurements available for visualization and analysis.
+            </p>
+
+            <p>
+              This software was essential for validating the system because it
+              allowed us to confirm that the wristband was sampling at the
+              desired rate, transmitting data reliably, and producing signals
+              that could be meaningfully analyzed. The final prototype exceeded
+              the target sampling rate, reaching over 100 Hz compared to the
+              design requirement of greater than 50 Hz.
+            </p>
+
+            <div class="image-row">
+              <img
+                src="wristband_images/diagram.png"
+                alt="System diagram showing the wristband components and Bluetooth-connected receiver"
+                class="project-inline-image"
+              />
+            </div>
+
+            <h2>Accelerometer Processing and FFT Exploration</h2>
+            <p>
+              Since tremors are one of the key measurable symptoms of AWS, I
+              experimented with processing accelerometer data to identify
+              tremor-related patterns. Raw accelerometer measurements can
+              include noise, shifts in wrist position, and general patient
+              movement, so a major focus was determining how to limit and
+              interpret the signal in a useful way.
+            </p>
+
+            <p>
+              I explored Fast Fourier Transform methods to move from the time
+              domain into the frequency domain. This made it possible to examine
+              which frequency ranges were most prominent in the accelerometer
+              signal and evaluate whether tremor activity could be separated
+              from lower-frequency motion artifacts. This work helped inform the
+              future direction for automated tremor-level interpretation.
+            </p>
+
+            <div class="image-row">
+              <img
+                src="wristband_images/data.png"
+                alt="Acceleration data showing tremor activity recorded by the wristband"
+                class="project-inline-image"
+              />
+            </div>
+
+            <h2>Testing and Results</h2>
+            <p>
+              The final prototype was evaluated against several engineering
+              criteria, including safety, ease of use, weight, durability,
+              sampling accuracy, comfort, and Bluetooth range. The wristband
+              passed most of the major design requirements. It was lightweight,
+              comfortable, easy to apply, and able to transmit data over more
+              than 200 feet with concrete impedance. The device also achieved a
+              sampling rate above 100 Hz, which exceeded the target requirement
+              for patient data collection.
+            </p>
+
+            <p>
+              One major limitation was battery life. The target was more than
+              ten days of continuous operation, but the prototype achieved
+              approximately two days. Future work would include optimizing power
+              consumption, improving the enclosure material for hospital
+              sanitation procedures, and building a more complete user interface
+              for real-time data analysis.
+            </p>
+
+            <h2>Final Poster</h2>
+            <p>
+              The final poster summarizes the clinical motivation, design
+              criteria, prototype phases, testing results, and future plans for
+              the AWS monitoring wristband.
+            </p>
+
+            <div class="report-button-wrapper">
+              <a
+                href="Team Recovery - Final Poster.pdf"
+                class="report-button"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                View Final Poster
+              </a>
+            </div>
           </div>
 
           <aside class="project-detail-sidebar">
@@ -83,12 +218,15 @@
 
             <div class="detail-item">
               <span>Category</span>
-              <p>Medical Device / Engineering Design</p>
+              <p>Medical Device / Embedded Systems / Engineering Design</p>
             </div>
 
             <div class="detail-item">
               <span>Tools</span>
-              <p>Python, Bluetooth, Sensors, Prototyping</p>
+              <p>
+                Onshape, 3D Printing, Python, Bluetooth, Accelerometer, GSR
+                Sensors, FFT Signal Processing
+              </p>
             </div>
 
             <div class="detail-item">
@@ -96,11 +234,26 @@
               <p>Duke University Hospital</p>
             </div>
 
+            <div class="detail-item">
+              <span>Client</span>
+              <p>Dr. Neil Stafford, M.D.</p>
+            </div>
+
+            <div class="detail-item">
+              <span>My Contributions</span>
+              <p>
+                CAD case design, 3D-printing integration, Bluetooth data
+                receiving code, accelerometer processing, and FFT exploration.
+              </p>
+            </div>
+
             <div class="tags detail-tags">
-              <span>Python</span>
+              <span>Onshape</span>
+              <span>3D Printing</span>
               <span>Bluetooth</span>
+              <span>Python</span>
+              <span>FFT</span>
               <span>Medical Device</span>
-              <span>Engineering Design</span>
             </div>
           </aside>
         </div>
