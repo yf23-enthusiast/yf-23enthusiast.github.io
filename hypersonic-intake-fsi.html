@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hypersonic Aeroelastic Intake | Bennett Teitle</title>
+    <meta
+      name="description"
+      content="Fluid-structure interaction simulation of a compliant hypersonic intake ramp at Mach 5.85, Duke Aeroelasticity Group."
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="icon" type="image/png" href="favicon.png" />
+  </head>
+
+  <body>
+    <header class="site-header">
+      <nav class="nav">
+        <a href="index.html" class="logo">BENNETT TEITLE</a>
+
+        <div class="nav-links">
+          <a href="index.html#about">About</a>
+          <a href="index.html#projects">Projects</a>
+          <a href="index.html#contact">Contact</a>
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <section class="section first-section project-detail">
+        <div class="section-heading">
+          <p class="eyebrow">Project 03</p>
+          <h1>Fluid-Structure Interaction of a Hypersonic Aeroelastic Intake</h1>
+        </div>
+
+        <div class="project-hero-image">
+          <img
+            src="aeroelastic-intake.png"
+            alt="Schematic of a compliant hypersonic intake ramp at Mach 5.85, showing the ramp-tip shock, cowl, isolator, and deformed ramp shape"
+          />
+        </div>
+
+        <div class="project-detail-grid">
+          <div class="project-detail-main">
+            <h2>Overview</h2>
+            <p>
+              Since September 2026 I have been an undergraduate researcher in the Duke Aeroelasticity Group under the
+              supervision of Dr. Earl Dowell and PhD student Harry Xu. The project studies how a flexible hypersonic
+              intake ramp bends under aerodynamic load, and how that bending feeds back into the shock structure and
+              flow quality entering the engine. Air-breathing hypersonic vehicles rely on thin, lightweight compression
+              surfaces, and even small deflections of the ramp leading edge can shift the shock system and change how
+              much total pressure reaches the isolator.
+            </p>
+
+            <p>
+              The work builds on experiments by Dr. Sudip Bhattrai and Prof. Andrew Neely (UNSW Canberra), who tested a
+              compliant cantilevered intake ramp in the TUSQ hypersonic tunnel at Mach 5.85. Their results showed that
+              a leading-edge deformation of about 4% of the ramp length produced total-pressure fluctuations of up to
+              36% in the isolator. Those experiments were paired mostly with steady CFD; the goal of this project is to
+              capture the full transient aeroelastic response numerically: the ramp's deformation after the flow is
+              "switched on," its oscillation frequency (which should track the ramp's first bending mode), and how the
+              ramp-tip shock moves as the structure deflects.
+            </p>
+
+            <!--
+            <div class="image-row">
+              <img
+                src="intake_images/geometry.png"
+                alt="2D intake ramp geometry"
+                class="project-inline-image"
+              />
+            </div>
+            -->
+
+            <h2>Geometry and Grid Generation</h2>
+            <p>
+              The previous student on the project had modeled the ramp in 2D and meshed it in Ansys Fluent's mesher,
+              but the coupled simulation stalled because the fluid mesh had to deform with the structure and became
+              unstable. I took over the problem by rebuilding the workflow from the geometry up. I cleaned up the 2D
+              intake model (ramp, cowl, and isolator) in FreeCAD and generated my own grid in Gmsh, with wall clustering
+              aimed at resolving the boundary layer and shock-wave/boundary-layer interactions in the isolator while
+              staying robust enough to survive mesh motion once the ramp begins to deflect.
+            </p>
+
+            <h2>Solver Setup and HPC Workflow</h2>
+            <p>
+              With broad freedom over how to approach the problem, I chose to reproduce the case in the open-source SU2
+              solver through a terminal-driven workflow, drawing on my CFD experience with SU2 and NASA's VULCAN code at
+              AFRL. I set up the case on the Duke Compute Cluster (DCC), including file-transfer and job-submission
+              scripts, and first validated my SU2 setup on a Mach 4 case before moving to the tunnel condition. A
+              teammate is carrying the parallel Ansys Fluent version of the problem, which gives the group two
+              independent solvers to cross-check against each other and against the experimental data.
+            </p>
+
+            <!--
+            <div class="image-row">
+              <img
+                src="intake_images/mach-contour.png"
+                alt="Steady RANS Mach contours of the intake at Mach 5.85"
+                class="project-inline-image"
+              />
+            </div>
+            -->
+
+            <h2>Steady RANS Baseline</h2>
+            <p>
+              I have completed a steady, rigid-wall RANS solution of the intake at the Mach 5.85 tunnel condition. This
+              baseline establishes the undeformed shock structure, the ramp surface pressure loading that drives the
+              structural response, and the isolator flowfield, and it serves as the initial condition for the coupled
+              runs. It is being compared against the pressure and schlieren data reported in the original experiments.
+            </p>
+
+            <h2>Next Steps: Coupled FSI</h2>
+            <p>
+              The current phase is fluid-structure interaction in SU2: coupling the flow solver to a structural model of
+              the cantilevered ramp, "releasing" the ramp from the rigid baseline, and tracking its transient deflection
+              and oscillation. Target outputs are the ramp's response frequency compared with its natural bending
+              frequency, the motion of the ramp-tip shock over an oscillation cycle, and the resulting change in
+              total-pressure recovery at the isolator.
+            </p>
+          </div>
+
+          <aside class="project-detail-sidebar">
+            <h3>Project Details</h3>
+
+            <div class="detail-item">
+              <span>Category</span>
+              <p>CFD / Aeroelasticity / FSI</p>
+            </div>
+
+            <div class="detail-item">
+              <span>Tools</span>
+              <p>SU2, Ansys Fluent, Gmsh, FreeCAD, Python, Linux, HPC</p>
+            </div>
+
+            <div class="detail-item">
+              <span>Context</span>
+              <p>Duke Aeroelasticity Group (Dr. Earl Dowell)</p>
+            </div>
+
+            <div class="detail-item">
+              <span>Status</span>
+              <p>In progress</p>
+            </div>
+
+            <div class="tags detail-tags">
+              <span>CFD</span>
+              <span>FSI</span>
+              <span>Hypersonics</span>
+              <span>Research</span>
+            </div>
+          </aside>
+        </div>
+
+        <a href="index.html#projects" class="back-link">← Back to Projects</a>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>© 2026 Bennett Teitle. Built for GitHub Pages.</p>
+    </footer>
+  </body>
+</html>
