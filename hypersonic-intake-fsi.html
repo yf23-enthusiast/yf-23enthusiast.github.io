@@ -34,8 +34,8 @@
 
         <div class="project-hero-image">
           <img
-            src="aeroelastic-intake.png"
-            alt="Schematic of a compliant hypersonic intake ramp at Mach 5.85, showing the ramp-tip shock, cowl, isolator, and deformed ramp shape"
+            src="intake_images/pressure_hero.png"
+            alt="SU2 steady RANS pressure field around the 2D hypersonic intake at Mach 5.85: the ramp shock runs from the leading edge to the cowl lip and reflects through the isolator"
           />
         </div>
 
@@ -46,76 +46,187 @@
               Since September 2026 I have been an undergraduate researcher in the Duke Aeroelasticity Group under the
               supervision of Dr. Earl Dowell and PhD student Harry Xu. The project studies how a flexible hypersonic
               intake ramp bends under aerodynamic load, and how that bending feeds back into the shock structure and
-              flow quality entering the engine. Air-breathing hypersonic vehicles rely on thin, lightweight compression
-              surfaces, and even small deflections of the ramp leading edge can shift the shock system and change how
-              much total pressure reaches the isolator.
+              the flow entering the engine. Air-breathing hypersonic vehicles rely on thin, lightweight compression
+              surfaces, and even small deflections of the ramp leading edge move the shock system and change how
+              much total pressure reaches the isolator and combustor.
             </p>
-
             <p>
-              The work builds on experiments by Dr. Sudip Bhattrai and Prof. Andrew Neely (UNSW Canberra), who tested a
-              compliant cantilevered intake ramp in the TUSQ hypersonic tunnel at Mach 5.85. Their results showed that
-              a leading-edge deformation of about 4% of the ramp length produced total-pressure fluctuations of up to
-              36% in the isolator. Those experiments were paired mostly with steady CFD; the goal of this project is to
-              capture the full transient aeroelastic response numerically: the ramp's deformation after the flow is
-              "switched on," its oscillation frequency (which should track the ramp's first bending mode), and how the
-              ramp-tip shock moves as the structure deflects.
+              My goal is a fully coupled, time-accurate simulation of a wind-tunnel experiment: how the ramp deflects
+              once the hypersonic flow arrives, how it oscillates and damps out, and how the ramp shock and isolator
+              total pressure respond as the structure moves. Every image on this page is rendered from my own SU2
+              solutions.
             </p>
 
-            <!--
-            <div class="image-row">
-              <img
-                src="intake_images/geometry.png"
-                alt="2D intake ramp geometry"
-                class="project-inline-image"
-              />
-            </div>
-            -->
-
-            <h2>Geometry and Grid Generation</h2>
+            <h2>The Experiment</h2>
             <p>
-              The previous student on the project had modeled the ramp in 2D and meshed it in Ansys Fluent's mesher,
-              but the coupled simulation stalled because the fluid mesh had to deform with the structure and became
-              unstable. I took over the problem by rebuilding the workflow from the geometry up. I cleaned up the 2D
-              intake model (ramp, cowl, and isolator) in FreeCAD and generated my own grid in Gmsh, with wall clustering
-              aimed at resolving the boundary layer and shock-wave/boundary-layer interactions in the isolator while
-              staying robust enough to survive mesh motion once the ramp begins to deflect.
+              The reference case is Dr. Sudip Bhattrai's PhD work at UNSW Canberra with Prof. Andrew Neely
+              (<em>Experimental and Numerical Study of Hypersonic Aeroelastic Intakes</em>, 2021). The intake is a
+              planar, asymmetric body with three parts. An external isentropic compression ramp turns the flow. A cowl
+              captures it. An internal isolator duct then carries it toward where a combustor would sit. The model
+              was tested in TUSQ, the free-piston compression-heated Ludwieg tube at the University of Southern
+              Queensland. TUSQ gives roughly 200 ms of steady test flow at Mach 5.85: freestream static pressure
+              755 Pa, static temperature 75 K, total pressure 1.02 MPa and a unit Reynolds number of
+              7.1 × 10⁶ per metre.
             </p>
-
-            <h2>Solver Setup and HPC Workflow</h2>
             <p>
-              With broad freedom over how to approach the problem, I chose to reproduce the case in the open-source SU2
-              solver through a terminal-driven workflow, drawing on my CFD experience with SU2 and NASA's VULCAN code at
-              AFRL. I set up the case on the Duke Compute Cluster (DCC), including file-transfer and job-submission
-              scripts, and first validated my SU2 setup on a Mach 4 case before moving to the tunnel condition. A
-              teammate is carrying the parallel Ansys Fluent version of the problem, which gives the group two
-              independent solvers to cross-check against each other and against the experimental data.
+              The model was built so the ramp could be swapped between structural configurations. These ranged from a
+              fully rigid baseline intake, to a cantilevered compliant ramp, to ramps supported at the leading edge or
+              bonded to a compliant body panel. I model Config-2: a 3 mm thick, 80 mm wide aluminium (Al-6061) ramp
+              cantilevered from its support block at the isolator. Its leading edge is completely free, and it has a
+              deforming surface length of 211 mm. The structure's first bending mode is about 60 Hz in a 2D finite-element
+              model and 55.5 Hz in an impulse test of the real part.
+            </p>
+            <p>
+              The instrumentation was extensive:
+            </p>
+            <ul class="detail-list">
+              <li>Fast pressure transducers along the ramp and isolator</li>
+              <li>Pressure-sensitive paint on the compliant ramp</li>
+              <li>High-speed schlieren of the shock system</li>
+              <li>Digital image correlation (DIC), plus schlieren image tracking, to follow the ramp's motion</li>
+              <li>A Pitot probe in the isolator to measure total pressure directly</li>
+            </ul>
+            <p>
+              Under flow, the Config-2 ramp oscillated at about 52 Hz. The headline result is that a dynamic
+              leading-edge deflection of 4% of the deforming length drove isolator total-pressure fluctuations of up
+              to 36% about the mean. The flow response could also lag the structural motion, which adds uncertainty
+              to how a real flexible intake performs. The thesis paired the tests with steady CFD and a 2D coupled
+              Ansys simulation. That simulation predicted 57 Hz, and it is the main numerical benchmark for my results.
             </p>
 
-            <!--
-            <div class="image-row">
-              <img
-                src="intake_images/mach-contour.png"
-                alt="Steady RANS Mach contours of the intake at Mach 5.85"
-                class="project-inline-image"
-              />
-            </div>
-            -->
+            <h2>Geometry, Grids and Solver Setup</h2>
+            <p>
+              A previous student had set the problem up in Ansys Fluent, but the coupled run stalled because the fluid
+              mesh had to deform with the structure and kept breaking down. I rebuilt the workflow from the geometry
+              up in the open-source SU2 solver (v8.5), drawing on my CFD experience with SU2 and NASA's VULCAN code at
+              AFRL.
+            </p>
+            <ul class="detail-list">
+              <li>
+                <strong>Fluid grid:</strong> a 2D hybrid mesh built in Gmsh from a cleaned FreeCAD model of the
+                ramp, cowl and isolator. It has 1.47 million nodes and 2.94 million triangles, with boundary-layer
+                cells 1 µm tall on the ramp, which gives y+ below 1 almost everywhere along the surface.
+              </li>
+              <li>
+                <strong>Flow model:</strong> unsteady RANS with the Spalart–Allmaras turbulence model, SLAU2 upwind
+                fluxes with second-order MUSCL reconstruction and a Barth–Jespersen limiter, and second-order dual
+                time stepping. Walls are isothermal at 290 K.
+              </li>
+              <li>
+                <strong>Structure:</strong> 250 × 6 quadrilateral elements through the 3 mm ramp, a Neo-Hookean
+                large-deformation model with E = 68.9 GPa, ν = 0.33 and ρ = 2700 kg/m³, Newmark time integration,
+                and a fixed clamp at the ramp root.
+              </li>
+              <li>
+                <strong>Coupling:</strong> each 50 µs time step (about 340 steps per oscillation) runs up to 8
+                block Gauss–Seidel iterations with Aitken relaxation between the fluid and structure. Loads and
+                displacements pass through a Wendland C2 radial-basis-function interpolation, and the fluid mesh
+                deforms with a wall-distance-weighted elasticity model.
+              </li>
+            </ul>
+            <p>
+              Before coupling anything, I tested the pieces on their own. I imposed an 8 mm leading-edge deflection on
+              the fluid mesh and saw no inverted cells. A structure-only run under a 5 kPa step load rang at 63.8 Hz
+              against the roughly 60 Hz target, with a second mode near 390 Hz (thesis: 376 Hz).
+            </p>
+            <p>
+              On the Duke Compute Cluster I found that the existing SU2 install was a serial build: earlier 64-core
+              jobs had effectively run on one core. I compiled an MPI build against OpenMPI and fixed a
+              process-binding problem that stacked ranks on hyperthreads, which had made runs 12–23× slower. Jobs now
+              run at 32 MPI ranks through Slurm scripts for setup, restarts and post-processing. A full 100 ms
+              coupled run takes about 14 hours.
+            </p>
 
             <h2>Steady RANS Baseline</h2>
             <p>
-              I have completed a steady, rigid-wall RANS solution of the intake at the Mach 5.85 tunnel condition. This
-              baseline establishes the undeformed shock structure, the ramp surface pressure loading that drives the
-              structural response, and the isolator flowfield, and it serves as the initial condition for the coupled
-              runs. It is being compared against the pressure and schlieren data reported in the original experiments.
+              The coupled runs start from a second-order steady solution of the rigid intake. Reaching it
+              took 80,000 iterations, a staged first-to-second-order approach, and a limiter change to stay stable on
+              the thin cells at the domain corners. The numerical schlieren below shows the density gradient: the
+              ramp shock and isentropic compression fan coalesce just above the cowl lip, as designed, and the cowl shock
+              reflects down the isolator. The forebody pressure plateau matches the thesis 2D RANS (p/p∞ ≈ 9.1
+              vs. 9.0) and sits within about 10% of the tunnel's pressure transducers.
             </p>
 
-            <h2>Next Steps: Coupled FSI</h2>
+            <figure class="image-row">
+              <img
+                src="intake_images/schlieren.png"
+                alt="Numerical schlieren (density-gradient magnitude) of the steady solution: ramp shock, cowl-lip shock, isolator shock reflections and the unsteady wake below the intake body"
+                class="project-inline-image wide"
+              />
+              <figcaption>Numerical schlieren, |∇ρ|, of the steady solution (log scale).</figcaption>
+            </figure>
+
             <p>
-              The current phase is fluid-structure interaction in SU2: coupling the flow solver to a structural model of
-              the cantilevered ramp, "releasing" the ramp from the rigid baseline, and tracking its transient deflection
-              and oscillation. Target outputs are the ramp's response frequency compared with its natural bending
-              frequency, the motion of the ramp-tip shock over an oscillation cycle, and the resulting change in
-              total-pressure recovery at the isolator.
+              Close to the cowl lip, the cowl shock hits the isolator floor and separates the boundary layer, which
+              you can see as the low-Mach bubble at the bottom of the duct. The turbulent-viscosity field shows how
+              thick the ingested ramp boundary layer is by the time it enters the isolator. That region turned out to
+              set the slowest part of the coupled flow response.
+            </p>
+
+            <figure class="image-row two-images">
+              <img
+                src="intake_images/mach_lip.png"
+                alt="Mach number around the cowl lip and isolator entrance, showing the cowl shock and a separation bubble on the isolator floor"
+                class="project-inline-image"
+              />
+              <img
+                src="intake_images/mut_lip.png"
+                alt="Ratio of turbulent to laminar viscosity near the cowl lip, showing the ingested ramp boundary layer"
+                class="project-inline-image"
+              />
+              <figcaption>Cowl lip and isolator entrance: Mach number, and turbulent-to-laminar viscosity ratio.</figcaption>
+            </figure>
+
+            <h2>Coupled FSI Results</h2>
+            <p>
+              The coupled run releases the ramp from the rigid steady solution and simulates 100 ms, or 2,000 time
+              steps. The animation shows a numerical schlieren of the deforming mesh every 1 ms, alongside the
+              leading-edge deflection trace. The ramp dips about 6 mm on its first swing and then settles into a
+              decaying oscillation about a mean of −3.4 mm. The ramp shock rides up and down with the structure.
+            </p>
+
+            <figure class="image-row">
+              <img
+                src="intake_images/coupled_schlieren.webp"
+                alt="Animated numerical schlieren of the coupled run from 0 to 100 ms, with the ramp deflecting and the ramp shock moving relative to the cowl lip, and a leading-edge deflection trace below"
+                class="project-inline-image wide"
+              />
+              <figcaption>Coupled SU2 run, 0–100 ms: numerical schlieren on the deforming mesh and leading-edge vertical deflection.</figcaption>
+            </figure>
+
+            <p>
+              The coupled oscillation frequency is 58.3 Hz. That is within 2.4% of the thesis's 2D Ansys simulation
+              (57 Hz) and about 11% above the DIC measurement (52.5 Hz). It is 8.5% below the structure-only
+              frequency because the aerodynamic load softens the ramp: the further the leading edge drops, the harder
+              the flow pushes down on it.
+            </p>
+            <p>
+              The mean deflection is about 20% smaller than the reference simulation's. Two offline checks show this
+              is a structural-model effect, not a coupling error. Re-applying the fluid loads through the same
+              interpolation conserves force to within 0.1%. A static solve under the run's mean pressure reproduces
+              the coupled mean deflection to within 2%. Switching the 2D structure from plane strain to plane stress,
+              with a finer solid mesh, projects to −4.2 mm against the reference −4.27 mm.
+            </p>
+            <p>
+              On the flow side, the ramp shock stays 0–2.4 mm above the cowl lip for the whole run, so it is never
+              ingested. Isolator total pressure, mass-averaged 60 mm into the duct, oscillates between 327 and
+              389 kPa (about ±9%) at the structural frequency. That is inside the reference simulation's 320–400 kPa
+              range. Partway along the ramp, the shock follows the leading edge almost instantly. The total pressure
+              and the shock at the lip lag it by about 3 ms (65° of phase). That is the kind of phase lag the
+              experiment flagged as a source of performance uncertainty.
+            </p>
+
+            <h2>Current Work</h2>
+            <p>
+              Halving the time step, and repeating the run on a refined 500 × 12 solid mesh, exposed a problem with
+              the outflow boundary condition, not with the coupling. Under the intake body the exit flow is partly
+              subsonic. A supersonic (extrapolation) outlet is ill-posed there, so pressure pulses leave the outflow
+              corner, run upstream under the body and push on the underside of the ramp. In the baseline run they
+              stay weak. With smaller time steps they grow until the run diverges. I traced the mechanism with
+              probes of the wake pressure and Mach field over time, and I have a split outflow boundary with a
+              pressure outlet on the subsonic part ready to test. Next come plane-stress and plane-strain reruns on
+              the fixed setup, a full time-step study of the frequency, damping and phase results, and a comparison
+              against a parallel Ansys Fluent model run by a teammate.
             </p>
           </div>
 
@@ -129,12 +240,22 @@
 
             <div class="detail-item">
               <span>Tools</span>
-              <p>SU2, Ansys Fluent, Gmsh, FreeCAD, Python, Linux, HPC</p>
+              <p>SU2, Gmsh, FreeCAD, Python, Slurm, MPI, Linux</p>
             </div>
 
             <div class="detail-item">
               <span>Context</span>
               <p>Duke Aeroelasticity Group (Dr. Earl Dowell)</p>
+            </div>
+
+            <div class="detail-item">
+              <span>Flow</span>
+              <p>Mach 5.85, 755 Pa, 75 K (TUSQ)</p>
+            </div>
+
+            <div class="detail-item">
+              <span>Scale</span>
+              <p>1.47 M-node fluid grid, 32 MPI ranks</p>
             </div>
 
             <div class="detail-item">
@@ -146,7 +267,7 @@
               <span>CFD</span>
               <span>FSI</span>
               <span>Hypersonics</span>
-              <span>Research</span>
+              <span>HPC</span>
             </div>
           </aside>
         </div>

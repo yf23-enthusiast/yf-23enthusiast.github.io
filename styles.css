@@ -336,7 +336,7 @@
 }
 
 .project-card:nth-child(3)::before {
-  background-image: url("aeroelastic-intake.png");
+  background-image: url("intake_images/card.png");
 }
 
 .project-detail {
@@ -498,5 +498,46 @@
 
   .image-row {
     grid-template-columns: 1fr;
+  }
+}
+figure.image-row {
+  align-items: flex-start;
+}
+
+figure.image-row figcaption {
+  flex-basis: 100%;
+  margin-top: -0.5rem;
+  color: rgba(255, 255, 255, 0.45);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.project-inline-image.wide {
+  max-width: 100%;
+  max-height: none;
+}
+
+.detail-list {
+  margin: 0 0 1.25rem 1.2rem;
+  color: rgba(255, 255, 255, 0.74);
+  line-height: 1.8;
+}
+
+.detail-list li {
+  margin-bottom: 0.5rem;
+}
+
+.detail-list strong {
+  color: #ffffff;
+}
+
+figure.image-row.two-images .project-inline-image {
+  flex: 1 1 260px;
+  max-width: calc(50% - 0.75rem);
+}
+
+@media (max-width: 620px) {
+  figure.image-row.two-images .project-inline-image {
+    max-width: 100%;
   }
 }
