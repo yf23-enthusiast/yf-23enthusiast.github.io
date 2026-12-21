@@ -328,15 +328,15 @@
 }
 
 .project-card:nth-child(1)::before {
-  background-image: url("MLscramjet.png");
+  background-image: url("intake_images/card.png");
 }
 
 .project-card:nth-child(2)::before {
-  background-image: url("Band.jpg");
+  background-image: url("MLscramjet.png");
 }
 
 .project-card:nth-child(3)::before {
-  background-image: url("intake_images/card.png");
+  background-image: url("Band.jpg");
 }
 
 .project-detail {
