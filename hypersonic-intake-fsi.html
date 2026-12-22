@@ -59,10 +59,11 @@
 
             <h2>The Experiment</h2>
             <p>
-              The reference case is Dr. Sudip Bhattrai's PhD work at UNSW Canberra with Prof. Andrew Neely
-              (<em>Experimental and Numerical Study of Hypersonic Aeroelastic Intakes</em>, 2021). The intake is a
-              planar, asymmetric body with three parts. An external isentropic compression ramp turns the flow. A cowl
-              captures it. An internal isolator duct then carries it toward where a combustor would sit. The model
+              For clarity, I though I would provide a brief overview of the experiment. The reference case is Dr. Sudip Bhattrai's PhD work at UNSW Canberra with Prof. Andrew Neely
+              (<em>Experimental and Numerical Study of Hypersonic Aeroelastic Intakes</em>, 2021). The intake is a 
+              planar, asymmetric body with three parts. An external compression ramp turns the flow. A cowl
+              captures it. An internal isolator duct then carries it toward where a combustor would sit. This is of the same engine variety of those I worked on at AFRL, but this time we are working 
+              upstream of the combustor. The model
               was tested in TUSQ, the free-piston compression-heated Ludwieg tube at the University of Southern
               Queensland. TUSQ gives roughly 200 ms of steady test flow at Mach 5.85: freestream static pressure
               755 Pa, static temperature 75 K, total pressure 1.02 MPa and a unit Reynolds number of
@@ -77,7 +78,7 @@
               model and 55.5 Hz in an impulse test of the real part.
             </p>
             <p>
-              The instrumentation was extensive:
+              The instrumentation was extensive, so here are the highlights:
             </p>
             <ul class="detail-list">
               <li>Fast pressure transducers along the ramp and isolator</li>
@@ -87,7 +88,7 @@
               <li>A Pitot probe in the isolator to measure total pressure directly</li>
             </ul>
             <p>
-              Under flow, the Config-2 ramp oscillated at about 52 Hz. The headline result is that a dynamic
+              According to the thesis, under flow the Config-2 ramp oscillated at about 52 Hz. The headline result is that a dynamic
               leading-edge deflection of 4% of the deforming length drove isolator total-pressure fluctuations of up
               to 36% about the mean. The flow response could also lag the structural motion, which adds uncertainty
               to how a real flexible intake performs. The thesis paired the tests with steady CFD and a 2D coupled
@@ -96,19 +97,19 @@
 
             <h2>Geometry, Grids and Solver Setup</h2>
             <p>
-              A previous student had set the problem up in Ansys Fluent, but the coupled run stalled because the fluid
-              mesh had to deform with the structure and kept breaking down. I rebuilt the workflow from the geometry
-              up in the open-source SU2 solver (v8.5), drawing on my CFD experience with SU2 and NASA's VULCAN code at
-              AFRL.
+              A previous researcher had set the problem up in Ansys Fluent, but the coupled run stalled because the fluid
+              mesh had to deform with the structure and kept breaking down. Because of licensing issues with Ansys (who would've thought?), I rebuilt the workflow from the geometry
+              up in the open-source SU2 solver (v8.5) while I was waiting on the Ansys license to be approved, drawing on my CFD experience with SU2 and NASA's VULCAN code at
+              AFRL. This proved to be effective, as the coupled run took about 14 hours to complete on the Duke Compute Cluster and eventually became my "branch" of the project.
             </p>
             <ul class="detail-list">
               <li>
-                <strong>Fluid grid:</strong> a 2D hybrid mesh built in Gmsh from a cleaned FreeCAD model of the
+                <strong>Fluid grid:</strong> a 2D hybrid mesh built in Gmsh from a cleaned 2D FreeCAD model of the
                 ramp, cowl and isolator. It has 1.47 million nodes and 2.94 million triangles, with boundary-layer
                 cells 1 µm tall on the ramp, which gives y+ below 1 almost everywhere along the surface.
               </li>
               <li>
-                <strong>Flow model:</strong> unsteady RANS with the Spalart–Allmaras turbulence model, SLAU2 upwind
+                <strong>Flow model:</strong> unsteady RANS with the Spalart–Allmaras turbulence model (default for RANS, matches the thesis), SLAU2 upwind
                 fluxes with second-order MUSCL reconstruction and a Barth–Jespersen limiter, and second-order dual
                 time stepping. Walls are isothermal at 290 K.
               </li>
@@ -131,7 +132,7 @@
             </p>
             <p>
               On the Duke Compute Cluster I found that the existing SU2 install was a serial build: earlier 64-core
-              jobs had effectively run on one core. I compiled an MPI build against OpenMPI and fixed a
+              jobs had effectively run on one core. I compiled an MPI build against OpenMPI and used AI to fix a
               process-binding problem that stacked ranks on hyperthreads, which had made runs 12–23× slower. Jobs now
               run at 32 MPI ranks through Slurm scripts for setup, restarts and post-processing. A full 100 ms
               coupled run takes about 14 hours.
